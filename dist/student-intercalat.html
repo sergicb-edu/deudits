@@ -7210,7 +7210,15 @@
       if (vc) vc.textContent = state.highContrast ? "Sí" : "No";
       if (vf) vf.textContent = state.focusNese ? "Sí (XL)" : "No";
       if (vd) vd.textContent = state.dyslexia ? "Sí" : "No";
-      if (state.screen === "play") renderSupportKeyboardAndHands(state.phaseType === "arcade" ? getPrimaryExpectedArcadeChar() : (state.sequence[state.cursor] || ""));
+      if (state.screen === "play") {
+        if (state.phaseType === "arcade") {
+          const curEnt = getPrimaryEntity();
+          const targetArg = curEnt ? (curEnt.isDualChord ? curEnt.dualKeys : (curEnt.word[curEnt.typedIndex] || "")) : "";
+          renderSupportKeyboardAndHands(targetArg);
+        } else {
+          renderSupportKeyboardAndHands(state.sequence[state.cursor] || "");
+        }
+      }
     }
     applyA11yFromState();
 
