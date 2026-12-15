@@ -3551,6 +3551,39 @@
       return state.arcadeCompleted < third ? 1 : state.arcadeCompleted < third * 2 ? 2 : 3;
     }
 
+    function getDualChordForStep(subMode, stepIndex, totalSteps) {
+      if (totalSteps <= 0) return null;
+      const isShort = totalSteps <= 12;
+      const hitAt = (idxs) => isShort
+        ? (stepIndex === 1 || stepIndex === Math.floor(totalSteps / 2) || stepIndex === totalSteps - 1)
+        : idxs.includes(stepIndex);
+
+      if ((subMode === "space_asteroids" || subMode === "atmosphere_birds") && hitAt([1, 4, 7, 9])) {
+        return ["f", "j"];
+      }
+      if ((subMode === "bergueda_balloon" || subMode === "pedret_bridge") && hitAt([1, 6, 12, 19])) {
+        return ["d", "k"];
+      }
+      if (subMode === "bergueda_mushrooms") {
+        // Primera meitat mà esquerra (D+F alhora!), segona meitat mà dreta (J+K alhora!)
+        if (stepIndex < 12 && hitAt([1, 5, 10])) return ["d", "f"];
+        if (stepIndex >= 12 && (isShort ? (stepIndex === totalSteps - 1) : [13, 17, 22].includes(stepIndex))) return ["j", "k"];
+      }
+      if (subMode === "berga_pinya" && hitAt([2, 8, 15, 22])) {
+        return (stepIndex % 2 === 0) ? ["d", "k"] : ["f", "j"];
+      }
+      if ((subMode === "gaudi_train" || subMode === "gaudi_bridge") && hitAt([2, 8, 15, 22])) {
+        return ["s", "l"];
+      }
+      if (subMode === "gaudi_trencadis" && hitAt([2, 8, 15, 22])) {
+        return (stepIndex % 2 === 0) ? ["s", "d"] : ["s", "f"];
+      }
+      if (subMode === "gaudi_lantern" && hitAt([2, 8, 15, 22])) {
+        return (stepIndex % 2 === 0) ? ["k", "l"] : ["j", "l"];
+      }
+      return null;
+    }
+
     function spawnEntitiesForCurrentMode(lvl) {
       const arcDef = getActiveArcadeDef(lvl);
       const act = getCurrentActNumber();
@@ -3903,6 +3936,18 @@
         }];
       }
 
+      const newestEnt = state.arcadeEntities[state.arcadeEntities.length - 1];
+      const dualChord = newestEnt && !newestEnt.isRecycle && !newestEnt.isParkTrick && !newestEnt.isLogicCode
+        ? getDualChordForStep(arcDef.subMode, state.arcadeCompleted, state.arcadeTotal)
+        : null;
+      if (dualChord) {
+        newestEnt.isDualChord = true;
+        newestEnt.dualKeys = dualChord;
+        newestEnt.dualHits = {};
+        newestEnt.word = `${dualChord[0]}+${dualChord[1]}`;
+        newestEnt.typedIndex = 0;
+      }
+
       updateArcadeHud(lvl);
     }
 
@@ -3942,6 +3987,11 @@
           const typed = ent.typedBuffer || "";
           wordEl.innerHTML = `${ent.itemIcon} ${ent.itemName} <span style="color:#fde047;margin-left:6px;">${typed || "___"}</span>`;
           renderSupportKeyboardAndHands(null);
+        } else if (ent.isDualChord) {
+          const k1 = ent.dualKeys[0].toUpperCase();
+          const k2 = ent.dualKeys[1].toUpperCase();
+          wordEl.innerHTML = `<span style="background:#fde047;color:#0f172a;padding:2px 10px;border-radius:8px;font-weight:900;">⚡ ALHORA: ${k1} + ${k2}</span>`;
+          renderSupportKeyboardAndHands(ent.dualKeys);
         } else {
           const done = ent.word.slice(0, ent.typedIndex).replace(" ", "␣");
           const todo = ent.word.slice(ent.typedIndex).replace(" ", "␣");
@@ -6175,26 +6225,27 @@
     }
 
     function drawWordBox(ctx, word, typedIndex, x, y, isPrimary = true) {
-      const disp = word.replace(" ", "␣");
+      const isDual = word.includes("+");
+      const disp = isDual ? ("⚡ " + word.toUpperCase().replace("+", " + ")) : word.replace(" ", "␣");
       const isBig = Boolean(state.focusNese || state.highContrast);
       const charStep = isBig ? 24 : 15;
-      const boxH = isBig ? 40 : 26;
+      const boxH = isBig ? 40 : (isDual ? 30 : 26);
       const padX = isBig ? 14 : 9;
       const w = Math.max(isBig ? 86 : 62, disp.length * charStep + padX * 2);
       const drawX = Math.max(8, Math.min(880 - w - 8, x));
       const drawY = Math.max(8, Math.min(250 - boxH - 8, y));
 
-      ctx.fillStyle = isBig ? "#000000" : "#0f172a";
+      ctx.fillStyle = isDual ? "#422006" : (isBig ? "#000000" : "#0f172a");
       ctx.fillRect(drawX, drawY, w, boxH);
-      ctx.strokeStyle = isPrimary ? "#fde047" : (isBig ? "#ffffff" : "#64748b");
-      ctx.lineWidth = isBig ? (isPrimary ? 4 : 2.5) : (isPrimary ? 2.5 : 1.5);
+      ctx.strokeStyle = isDual ? "#facc15" : (isPrimary ? "#fde047" : (isBig ? "#ffffff" : "#64748b"));
+      ctx.lineWidth = (isBig || isDual) ? (isPrimary ? 4 : 2.5) : (isPrimary ? 2.5 : 1.5);
       ctx.strokeRect(drawX, drawY, w, boxH);
 
       ctx.font = isBig ? "900 26px Consolas, monospace" : "bold 16px Consolas, monospace";
       let tx = drawX + padX;
       for (let i = 0; i < disp.length; i++) {
-        ctx.fillStyle = i < typedIndex ? "#4ade80" : (i === typedIndex && isPrimary ? "#fde047" : "#ffffff");
-        ctx.fillText(disp[i], tx, drawY + (isBig ? 28 : 18));
+        ctx.fillStyle = isDual ? "#fde047" : (i < typedIndex ? "#4ade80" : (i === typedIndex && isPrimary ? "#fde047" : "#ffffff"));
+        ctx.fillText(disp[i], tx, drawY + (isBig ? 28 : (isDual ? 20 : 18)));
         tx += charStep;
       }
     }
@@ -6304,13 +6355,40 @@
       }
 
       state.arcadeTotalPresses++;
-      const expected = ent.word[ent.typedIndex].toLowerCase();
+      if (ent.isDualChord) {
+        const nowMs = performance.now();
+        if (!ent.dualKeys.includes(typedChar)) {
+          state.arcadeErrors++;
+          state.cleanStreak = 0;
+          state.wordHadError = true;
+          penalizeMistakeOrTimeout(18, false);
+          updateArcadeHud(lvl);
+          return;
+        }
+        if (!state.arcadeKeyErrors[typedChar]) state.arcadeKeyErrors[typedChar] = { hits: 0, errors: 0 };
+        state.arcadeKeyErrors[typedChar].hits++;
+        ent.dualHits = ent.dualHits || {};
+        Object.keys(ent.dualHits).forEach(k => { if (nowMs - ent.dualHits[k] > 650) delete ent.dualHits[k]; });
+        ent.dualHits[typedChar] = nowMs;
+        if (ent.dualKeys.every(k => ent.dualHits[k] && (nowMs - ent.dualHits[k] <= 650))) {
+          ent.typedIndex = ent.word.length;
+          playGameNote(lvl.gameMode, ent.noteFreq, ent.noteBeats);
+        } else {
+          sfxTone(520, 50, "sine", 0.05);
+          updateArcadeHud(lvl);
+          return;
+        }
+      }
+
+      const expected = ent.isDualChord ? typedChar : ent.word[ent.typedIndex].toLowerCase();
       if (!state.arcadeKeyErrors[expected]) state.arcadeKeyErrors[expected] = { hits: 0, errors: 0 };
 
-      if (typedChar === expected) {
-        state.arcadeKeyErrors[expected].hits++;
-        ent.typedIndex++;
-        playGameNote(lvl.gameMode, ent.noteFreq, ent.noteBeats);
+      if (ent.isDualChord || typedChar === expected) {
+        if (!ent.isDualChord) {
+          state.arcadeKeyErrors[expected].hits++;
+          ent.typedIndex++;
+          playGameNote(lvl.gameMode, ent.noteFreq, ent.noteBeats);
+        }
         if (ent.subMode === "berga_grallers") {
           state.grallerFeedback = Math.abs(ent.x - 148) <= 45 ? "✨ PERFECTE!" : "🎵 BÉ!";
           state.grallerFeedbackColor = "#4ade80";
@@ -6703,7 +6781,10 @@
     }
 
     function renderSupportKeyboardAndHands(expectedChar) {
-      const targetKey = expectedChar ? resolveChar(expectedChar.toLowerCase()) : null;
+      const charList = Array.isArray(expectedChar) ? expectedChar : (expectedChar ? [expectedChar] : []);
+      const targetKeys = charList.map(c => resolveChar(String(c).toLowerCase())).filter(Boolean);
+      const targetKey = targetKeys[0] || null;
+      const targetCodes = new Set(targetKeys.map(k => k.code));
       const kb = document.getElementById("virtual-keyboard");
       kb.innerHTML = "";
 
@@ -6715,7 +6796,7 @@
           const fMeta = FINGERS[k.finger];
           const clevy = getClevyKeyStyle(code, k.charNormal);
           const kDiv = document.createElement("div");
-          const isTarget = targetKey && targetKey.code === code;
+          const isTarget = targetCodes.has(code);
           const handCls = k.finger.startsWith("L-") ? "kb-left-hand" : k.finger.startsWith("R-") ? "kb-right-hand" : "";
           kDiv.className = `kb-key ${code === "Space" ? "kb-space" : ""} ${handCls} ${isTarget ? "kb-target" : ""}`;
           if (!state.focusNese) {
@@ -6753,8 +6834,11 @@
       handsPanel.style.display = state.showHands ? "block" : "none";
       dock.className = `support-dock ${state.showHands ? "" : "no-hands"}`;
 
+      const activeFingers = new Set(targetKeys.map(k => k.finger));
       const activeFinger = targetKey ? targetKey.finger : null;
-      document.getElementById("hands-caption").innerHTML = activeFinger
+      document.getElementById("hands-caption").innerHTML = activeFingers.size >= 2
+        ? "⚡ Prem les 2 tecles ALHORA!"
+        : activeFinger
         ? FINGERS[activeFinger].labelCa
         : (state.screen === "play" && state.phaseType === "arcade" ? "🧠 Pensa la combinació!" : "Completat!");
 
@@ -6776,7 +6860,7 @@
           <rect x="10" y="72" width="76" height="36" rx="16" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
           <rect x="126" y="72" width="76" height="36" rx="16" fill="#e2e8f0" stroke="#475569" stroke-width="2"/>
           ${allFingers.map(f => {
-            const act = activeFinger === f.id;
+            const act = activeFingers.has(f.id);
             const col = act ? FINGERS[f.id].colorHex : "#f8fafc";
             return `<rect x="${f.x}" y="${f.y}" width="15" height="${f.h}" rx="7" fill="${col}" stroke="#0f172a" stroke-width="${act?3:1.5}"/>`;
           }).join("")}
