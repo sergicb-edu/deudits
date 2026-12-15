@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Guia per a Docents i Coordinadors Digitals — DeuDits</title>
+  <link rel="icon" type="image/png" href="./logo-120.png" />
+  <style>
+    :root {
+      --bg-sky: #e0f2fe;
+      --bg-deep: #0f172a;
+      --card: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --blue: #1d4ed8;
+      --blue-soft: #dbeafe;
+      --green: #15803d;
+      --green-soft: #dcfce7;
+      --amber: #b45309;
+      --amber-soft: #fef3c7;
+      --purple: #6d28d9;
+      --purple-soft: #ede9fe;
+      --border: #1e293b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--ink);
+      line-height: 1.6;
+      background-color: #dbeafe;
+      background-image:
+        radial-gradient(#93c5fd 1.5px, transparent 1.5px),
+        linear-gradient(180deg, #dbeafe 0%, #eff6ff 45%, #ecfdf5 100%);
+      background-size: 22px 22px, 100% 100%;
+      padding: 1.5rem 1rem 3rem;
+    }
+    .wrap {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    /* Capçalera estil cartutx 8-bit */
+    .hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #1d4ed8 60%, #0284c7 100%);
+      color: #ffffff;
+      border: 4px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 8px 0 var(--border);
+      padding: 1.6rem 1.8rem;
+      display: flex;
+      align-items: center;
+      gap: 1.3rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.5rem;
+    }
+    .hero-logo {
+      width: 88px;
+      height: 88px;
+      border-radius: 14px;
+      border: 3px solid #ffffff;
+      box-shadow: 0 4px 0 rgba(15, 23, 42, 0.55);
+      image-rendering: pixelated;
+      flex-shrink: 0;
+    }
+    .hero-text { flex: 1; min-width: 240px; }
+    .pixel-tag {
+      display: inline-block;
+      background: #fde047;
+      color: #0f172a;
+      font-family: "Courier New", Consolas, monospace;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.2rem 0.65rem;
+      border: 2px solid #0f172a;
+      box-shadow: 2px 2px 0 #0f172a;
+      margin-bottom: 0.5rem;
+    }
+    .hero h1 {
+      margin: 0 0 0.35rem;
+      font-size: 1.65rem;
+      line-height: 1.2;
+      text-shadow: 2px 2px 0 rgba(15, 23, 42, 0.45);
+    }
+    .hero p {
+      margin: 0;
+      font-size: 0.96rem;
+      color: #e0f2fe;
+    }
+    .nav-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1.4rem;
+    }
+    .nav-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      background: #ffffff;
+      color: var(--ink);
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 0.88rem;
+      padding: 0.5rem 0.95rem;
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 4px 0 var(--border);
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    .nav-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 0 var(--border);
+      background: #fef9c3;
+    }
+    .nav-pill:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 var(--border);
+    }
+
+    /* Targetes principals */
+    .card {
+      background: var(--card);
+      border: 4px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 6px 0 var(--border);
+      padding: 1.5rem 1.7rem;
+      margin-bottom: 1.4rem;
+    }
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.7rem;
+      border-bottom: 3px dashed #cbd5e1;
+    }
+    .card-title {
+      margin: 0;
+      font-size: 1.25rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .time-badge {
+      font-family: "Courier New", Consolas, monospace;
+      font-weight: 900;
+      font-size: 0.78rem;
+      padding: 0.25rem 0.65rem;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--green-soft);
+      color: #14532d;
+    }
+    .rgpd-banner {
+      background: #f0fdf4;
+      border: 3px solid #16a34a;
+      border-radius: 12px;
+      padding: 0.95rem 1.15rem;
+      margin-bottom: 1.4rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.85rem;
+      font-size: 0.93rem;
+      color: #14532d;
+    }
+    .rgpd-banner strong { color: #052e16; }
+
+    /* Passos numerats estil 8-bit */
+    .steps {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+      display: grid;
+      gap: 0.85rem;
+    }
+    .step {
+      display: flex;
+      gap: 0.85rem;
+      align-items: flex-start;
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.85rem 1rem;
+    }
+    .step-num {
+      flex-shrink: 0;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #1d4ed8;
+      color: #ffffff;
+      font-family: "Courier New", Consolas, monospace;
+      font-weight: 900;
+      font-size: 0.95rem;
+      border: 2.5px solid var(--border);
+      border-radius: 7px;
+      box-shadow: 2px 2px 0 var(--border);
+      margin-top: 2px;
+    }
+    .step-num.green { background: #16a34a; }
+    .step-num.amber { background: #d97706; }
+
+    /* Caixa per copiar en 1 clic */
+    .copy-box {
+      margin: 0.65rem 0 0.25rem;
+      background: #0f172a;
+      color: #fde047;
+      border: 3px solid var(--border);
+      border-radius: 10px;
+      padding: 0.7rem 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .copy-code {
+      font-family: "Courier New", Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 700;
+      word-break: break-all;
+      color: #fde047;
+    }
+    .btn-copy {
+      background: #22c55e;
+      color: #052e16;
+      border: 2.5px solid #052e16;
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      font-weight: 900;
+      font-size: 0.82rem;
+      cursor: pointer;
+      box-shadow: 0 3px 0 #052e16;
+      transition: transform 0.08s ease;
+      white-space: nowrap;
+    }
+    .btn-copy:hover { background: #4ade80; }
+    .btn-copy:active { transform: translateY(2px); box-shadow: 0 1px 0 #052e16; }
+
+    .note-box {
+      margin-top: 0.85rem;
+      background: var(--amber-soft);
+      border: 2.5px solid #d97706;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      font-size: 0.9rem;
+      color: #78350f;
+    }
+    .tips-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 0.9rem;
+    }
+    .tip-tile {
+      background: #f8fafc;
+      border: 2.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 0.9rem 1rem;
+      font-size: 0.92rem;
+    }
+    .tip-tile h3 {
+      margin: 0 0 0.35rem;
+      font-size: 0.98rem;
+      color: #1e3a8a;
+    }
+    .kbd {
+      display: inline-block;
+      background: #e2e8f0;
+      border: 2px solid #475569;
+      border-radius: 6px;
+      padding: 0.05rem 0.42rem;
+      font-family: "Courier New", Consolas, monospace;
+      font-weight: 900;
+      font-size: 0.85rem;
+      box-shadow: 0 2px 0 #475569;
+    }
+    .footer-bar {
+      text-align: center;
+      margin-top: 1.6rem;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+    .footer-bar a {
+      color: var(--blue);
+      font-weight: 800;
+      text-decoration: none;
+      margin: 0 0.55rem;
+    }
+    .footer-bar a:hover { text-decoration: underline; }
+    @media (max-width: 600px) {
+      .hero { padding: 1.25rem; }
+      .card { padding: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="hero">
+      <img class="hero-logo" src="./logo-120.png" alt="Logo 8-bit de DeuDits" width="88" height="88" />
+      <div class="hero-text">
+        <span class="pixel-tag">🎮 Edició Primària · DUA / NESE</span>
+        <h1>Guia Ràpida de DeuDits</h1>
+        <p>Tot el que necessiteu per posar en marxa l'ordinografia gamificada en català al vostre centre, en menys de 5 minuts.</p>
+      </div>
+    </header>
+
+    <nav class="nav-pills" aria-label="Seccions de la guia">
+      <a class="nav-pill" href="#coordinador-digital">🛠️ Coordinador Digital (2 min)</a>
+      <a class="nav-pill" href="#docent-aula">👩‍🏫 Docent d'Aula (3 min)</a>
+      <a class="nav-pill" href="#inclusio-nese">🌱 Inclusió NESE i Consells</a>
+      <a class="nav-pill" href="./index.html">🚀 Anar a l'App</a>
+    </nav>
+
+    <div class="rgpd-banner">
+      <div style="font-size:1.5rem;line-height:1;">🔒</div>
+      <div>
+        <strong>Privacitat total (RGPD) i zero instal·lacions:</strong> DeuDits funciona 100% al navegador dels Chromebooks sense cap servidor extern. Totes les dades de l'alumnat es desen exclusivament al <strong>Google Drive del vostre propi docent / centre educatiu</strong>.
+      </div>
+    </div>
+
+    <!-- PART 1: COORDINADOR DIGITAL -->
+    <section id="coordinador-digital" class="card">
+      <div class="card-header">
+        <h2 class="card-title">🛠️ Part 1 · Per al Coordinador Digital</h2>
+        <span class="time-badge">⏱️ Només 1 cop · 2 min</span>
+      </div>
+      <p style="margin-top:0;color:var(--muted);">
+        A Google Workspace for Education, els comptes d'alumnes menors de 18 anys solen tenir bloquejades per defecte les aplicacions externes que connecten amb Google Drive/Sheets. Per evitar qualsevol bloqueig a l'aula:
+      </p>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num">1</span>
+          <div>Entreu a la <strong>Consola d'administració de Google</strong> (<code>admin.google.com</code>) amb el compte de Coordinador Digital.</div>
+        </li>
+        <li class="step">
+          <span class="step-num">2</span>
+          <div>Aneu a: <strong>Seguretat → Control d'accés i dades → Controls de l'API → Gestiona l'accés d'aplicacions de tercers</strong>.</div>
+        </li>
+        <li class="step">
+          <span class="step-num">3</span>
+          <div style="width:100%;">
+            Cliqueu <strong>Configura una aplicació nova</strong> (cerca per <strong>ID de client d'OAuth</strong>) i enganxeu aquest identificador públic de DeuDits:
+            <div class="copy-box">
+              <span class="copy-code" id="oauth-id">550312682163-3entl514uqqhbj7qrpil5q4uf3mds19n.apps.googleusercontent.com</span>
+              <button type="button" class="btn-copy" onclick="copyText('oauth-id', this)">📋 Copiar ID</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num">4</span>
+          <div>Seleccioneu <strong>DeuDits</strong> i marqueu-la com a <strong>De confiança (<em>Trusted</em>)</strong> per a les unitats organitzatives de <strong>Docents</strong> i <strong>Alumnes</strong>.</div>
+        </li>
+      </ol>
+      <div class="note-box">
+        🛡️ <strong>Quins permisos demana?</strong> Només crear el full de seguiment del mestre (<code>drive.file</code>) i que l'alumne hi anoti els seus resultats (<code>spreadsheets</code>). No accedeix a cap altre fitxer ni correu del Drive.
+      </div>
+    </section>
+
+    <!-- PART 2: DOCENT D'AULA -->
+    <section id="docent-aula" class="card">
+      <div class="card-header">
+        <h2 class="card-title">👩‍🏫 Part 2 · Per al Docent de l'Aula</h2>
+        <span class="time-badge">⏱️ 3 minuts abans de classe</span>
+      </div>
+      <p style="margin-top:0;color:var(--muted);">
+        Cada mestre disposa del seu propi seguiment privat dins del seu Google Drive, separat de la resta de grups:
+      </p>
+      <ol class="steps">
+        <li class="step">
+          <span class="step-num green">1</span>
+          <div style="width:100%;">
+            Obriu la pàgina d'inici de DeuDits amb el vostre <strong>compte Google del centre</strong> i cliqueu <strong>🔐 Iniciar sessió amb Google (Docent)</strong>:
+            <div class="copy-box">
+              <span class="copy-code" id="app-url">https://sergicb-edu.github.io/deudits/</span>
+              <button type="button" class="btn-copy" onclick="copyText('app-url', this)">📋 Copiar URL</button>
+            </div>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num green">2</span>
+          <div>
+            <strong>Creació automàtica al Drive:</strong> L'app crea la carpeta <em>DeuDits</em> i el full <em>«DeuDits — Seguiment d'Alumnes»</em>, i obre directament el <strong>Panell del Docent</strong>.<br/>
+            <span style="font-size:0.88rem;color:var(--muted);"><em>Consell:</em> Si el vostre domini restringeix compartir fitxers automàticament (p. ex. mestre <code>@xtec.cat</code> i alumnes <code>@escola.cat</code>), cliqueu <strong>📊 Obrir Sheet</strong> i compartiu-lo com a <strong>Editor</strong> amb el grup classe.</span>
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num green">3</span>
+          <div>
+            <strong>Configureu el grup:</strong> Al Panell del Docent podeu triar la dificultat (<code>Normal</code> recomanat, o <code>Suau</code> per a 3r inicial), el mínim de <strong>Barretines</strong> per avançar (<code>3</code> recomanat) i si activeu la <strong>🗣️ Cursa contra Companys</strong> als embarbussaments.
+          </div>
+        </li>
+        <li class="step">
+          <span class="step-num green">4</span>
+          <div>
+            <strong>Compartiu l'enllaç dels alumnes:</strong> Cliqueu <strong>📋 Copiar Enllaç dels Alumnes</strong> i enganxeu-lo a <strong>Google Classroom</strong> (com a <em>Material</em> fix) o com a marcador als Chromebooks. Quan l'alumnat obri aquell enllaç, entrarà directe al joc ja connectat al vostre full!
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- PART 3: INCLUSIÓ NESE I CONSELLS -->
+    <section id="inclusio-nese" class="card">
+      <div class="card-header">
+        <h2 class="card-title">🌱 Part 3 · Inclusió (NESE) i Consells d'Aula</h2>
+        <span class="time-badge" style="background:var(--purple-soft);color:#4c1d95;">♿ DUA · 3r a 6è</span>
+      </div>
+      <div class="tips-grid">
+        <div class="tip-tile">
+          <h3>🎧 Auriculars i Veu Catalana</h3>
+          Recomanats per gaudir de la música tradicional, l'explicació parlada en català i el mode <strong>🔊 Dictat (paraula a paraula)</strong> a les Proves Clau. Sense auriculars també s'hi pot jugar en silenci.
+        </div>
+        <div class="tip-tile">
+          <h3>🖐️ Relleus a F i J</h3>
+          Recordeu als infants col·locar els dits índexs sobre les tecles <span class="kbd">F</span> i <span class="kbd">J</span> (les que tenen el relleu tàctil!). El teclat virtual i les mans guia els acompanyen en tot moment.
+        </div>
+        <div class="tip-tile">
+          <h3>🌱 Ajustos NESE per Alumne</h3>
+          Un cop l'alumne fa la primera partida, al Panell Docent podeu activar-li individualment <strong>📏 Sessió: Curta NESE (12)</strong>, <strong>🐢 Velocitat Suau</strong> o <strong>👤 Companys: NO</strong>.
+        </div>
+        <div class="tip-tile">
+          <h3>⚙️ Accessibilitat i Pla B</h3>
+          L'alumne té el botó <strong>⚙️</strong> per activar <em>Alt contrast</em>, <em>Lletra espaiada</em> o <em>Zoom 115%/130%</em>. Si algun dia falla el login, pot clicar <strong>«Continuar sense connectar»</strong> i jugar igualment!
+        </div>
+      </div>
+      <div class="note-box" style="background:var(--blue-soft);border-color:#2563eb;color:#1e3a8a;">
+        🔑 <strong>Seguiment ràpid per avaluar:</strong> Al Panell del Docent, reviseu la secció <strong>🔑 Evolució de les Proves Clau</strong> per veure l'evolució real de velocitat (PPM) i precisió (%) de cada infant en frases catalanes completes.
+      </div>
+    </section>
+
+    <footer class="footer-bar">
+      <a href="./index.html">🏠 Tornar a l'Inici de DeuDits</a> ·
+      <a href="./privacitat.html">🔒 Política de Privacitat</a> ·
+      <a href="./condicions.html">📄 Condicions del Servei</a>
+    </footer>
+  </div>
+
+  <script>
+    function copyText(elId, btn) {
+      const el = document.getElementById(elId);
+      if (!el) return;
+      const txt = el.textContent.trim();
+      navigator.clipboard.writeText(txt).then(() => {
+        const old = btn.textContent;
+        btn.textContent = "✅ Copiat!";
+        btn.style.background = "#fde047";
+        setTimeout(() => {
+          btn.textContent = old;
+          btn.style.background = "";
+        }, 1800);
+      }).catch(() => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(range);
+      });
+    }
+  </script>
+</body>
+</html>
