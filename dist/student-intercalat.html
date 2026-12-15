@@ -3813,7 +3813,7 @@
               letter = alt[letter];
             }
             prevLetter = letter;
-            const entX = (isPro ? 460 : 460) + Math.round(cumBeats * pxPerBeat);
+            const entX = (isPro ? 740 : 460) + Math.round(cumBeats * pxPerBeat);
             const entY = TOC_STAFF_Y[freq] || 93;
             cumBeats += beats;
             // Velocitat real accessible (2 PPM màx 3★, 4 PPM màx 4★, 8 PPM màx 5★)!
@@ -4907,13 +4907,37 @@
           ctx.beginPath(); ctx.moveTo(40, ly); ctx.lineTo(845, ly); ctx.stroke();
         }
 
-        // Línia daurada de compàs (Zona Guitar Hero a x = 148)
-        const hitX = 148;
-        ctx.fillStyle = isPro ? "rgba(250, 204, 21, 0.22)" : "rgba(250, 204, 21, 0.16)";
-        ctx.fillRect(hitX - 26, 46, 52, 126);
-        ctx.strokeStyle = "#facc15";
-        ctx.lineWidth = 4;
-        ctx.beginPath(); ctx.moveTo(hitX, 46); ctx.lineTo(hitX, 172); ctx.stroke();
+        // Zona de ritme: a Guitar Hero PRO al CENTRE (x=440) amb Verd (Perfecte) -> Groc (Bé) -> Vermell (Fora de temps)!
+        const hitX = isPro ? 440 : 148;
+        if (isPro) {
+          // Vermell fora de temps (abans i després)
+          ctx.fillStyle = "rgba(239, 68, 68, 0.28)";
+          ctx.fillRect(hitX - 135, 44, 57, 130);
+          ctx.fillRect(hitX + 78, 44, 57, 130);
+          // Groc bé (abans i després)
+          ctx.fillStyle = "rgba(250, 204, 21, 0.30)";
+          ctx.fillRect(hitX - 78, 44, 44, 130);
+          ctx.fillRect(hitX + 34, 44, 44, 130);
+          // Verd centre (perfecte!)
+          ctx.fillStyle = "rgba(34, 197, 94, 0.42)";
+          ctx.fillRect(hitX - 34, 44, 68, 130);
+          ctx.strokeStyle = "#4ade80";
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(hitX, 44); ctx.lineTo(hitX, 174); ctx.stroke();
+
+          ctx.font = "900 10px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = "#fca5a5"; ctx.fillText("FORA", hitX - 106, 56); ctx.fillText("FORA", hitX + 106, 56);
+          ctx.fillStyle = "#fde047"; ctx.fillText("BÉ", hitX - 56, 56); ctx.fillText("BÉ", hitX + 56, 56);
+          ctx.fillStyle = "#4ade80"; ctx.fillText("PERFECTE!", hitX, 56);
+          ctx.textAlign = "left";
+        } else {
+          ctx.fillStyle = "rgba(250, 204, 21, 0.16)";
+          ctx.fillRect(hitX - 26, 46, 52, 126);
+          ctx.strokeStyle = "#facc15";
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(hitX, 46); ctx.lineTo(hitX, 172); ctx.stroke();
+        }
 
         // Gralla i en Bit a l'esquerra
         ctx.font = "32px sans-serif";
@@ -4929,7 +4953,7 @@
             for (let i = 0; i < state.arcadeEntities.length; i++) {
               state.arcadeEntities[i].x -= head.speed;
             }
-            if (head.x < hitX - 58) {
+            if (head.x < hitX - 135) {
               // Nota escapada fora de ritme!
               state.arcadeEntities.shift();
               state.arcadeCompleted++;
@@ -4963,7 +4987,7 @@
         // Dibuixa totes les notes visibles dins del pentagrama
         for (let i = state.arcadeEntities.length - 1; i >= 0; i--) {
           const n = state.arcadeEntities[i];
-          if (n.x < 85 || n.x > 870) continue;
+          if (n.x < (isPro ? 40 : 85) || n.x > 870) continue;
           const isCurrent = (i === 0);
           const noteColor = KEY_COL[n.word] || "#facc15";
           const radius = isCurrent ? 18 : 14;
@@ -5376,7 +5400,6 @@
         const climbHop = Math.abs(Math.sin(performance.now() * 0.012)) * 4;
         drawCastellerBerga(baseX - 72, leftClimbY - climbHop, 0.88, true, false);
         drawCastellerBerga(baseX + 72, rightClimbY - climbHop, 0.88, true, false);
-        drawWordBox(ctx, ent.word, ent.typedIndex, baseX - 44, 18, true);
       }
 
       ctx.fillStyle = "rgba(15,23,42,0.85)";
@@ -5405,6 +5428,11 @@
         ctx.fillStyle = b.done ? "#4ade80" : "#94a3b8";
         ctx.fillText(`${b.done ? "✅" : "⏳"} ${b.short}`, 630 + idx * 59, 28);
       });
+
+      // Caixa de paraula d'en Bit sempre neta DE SOTA de la barra d'equilibri (mai tapada!)
+      if (ent) {
+        drawWordBox(ctx, ent.word, ent.typedIndex, baseX - 44, 50, true);
+      }
 
       // Rètol celebratori gran quan s'acaba de descarregar un castell!
       if (state.castellBannerTimer > 0) {
@@ -6394,15 +6422,15 @@
           state.grallerFeedbackColor = "#4ade80";
           state.grallerFeedbackTimer = 28;
         } else if (ent.subMode === "berga_guitar_hero_pro") {
-          const dist = Math.abs(ent.x - 148);
-          if (dist <= 26) {
+          const dist = Math.abs(ent.x - 440);
+          if (dist <= 34) {
             state.ghCombo = (state.ghCombo || 0) + 1;
             state.ghMaxCombo = Math.max(state.ghMaxCombo || 0, state.ghCombo);
             state.ghPerfects = (state.ghPerfects || 0) + 1;
             state.ghScore = (state.ghScore || 0) + 100 * Math.min(4, 1 + Math.floor(state.ghCombo / 5));
             state.grallerFeedback = `🔥 PERFECTE! +${100 * Math.min(4, 1 + Math.floor(state.ghCombo / 5))}`;
             state.grallerFeedbackColor = "#4ade80";
-          } else if (dist <= 58) {
+          } else if (dist <= 78) {
             state.ghCombo = (state.ghCombo || 0) + 1;
             state.ghMaxCombo = Math.max(state.ghMaxCombo || 0, state.ghCombo);
             state.ghScore = (state.ghScore || 0) + 50;
@@ -6411,8 +6439,8 @@
           } else {
             state.ghCombo = 0;
             state.ghMisses = (state.ghMisses || 0) + 1;
-            state.grallerFeedback = "⚠️ FORA DE RITME!";
-            state.grallerFeedbackColor = "#fb923c";
+            state.grallerFeedback = "❌ FORA DE TEMPS!";
+            state.grallerFeedbackColor = "#f87171";
             penalizeMistakeOrTimeout(10, false);
           }
           state.grallerFeedbackTimer = 30;
@@ -7070,12 +7098,34 @@
       }
     }
 
+    let pendingDeadAccent = null;
+    const DEAD_ACCENT_MAP = {
+      acute: { a: "á", e: "é", i: "í", o: "ó", u: "ú", A: "Á", E: "É", I: "Í", O: "Ó", U: "Ú" },
+      grave: { a: "à", e: "è", i: "ì", o: "ò", u: "ù", A: "À", E: "È", I: "Ì", O: "Ò", U: "Ù" },
+      diaeresis: { i: "ï", u: "ü", I: "Ï", U: "Ü" },
+      circumflex: { a: "â", e: "ê", i: "î", o: "ô", u: "û", A: "Â", E: "Ê", I: "Î", O: "Ô", U: "Û" }
+    };
+
     window.addEventListener("keydown", (ev) => {
-      // Ignora tecles mortes d'accents catalans (´, `, ^, ¨, Dead, Process) perquè els accents (í, à, é, è, ó, ò, ú) funcionin a la perfecció!
-      if (ev.repeat || ev.isComposing || ["Shift","Control","Alt","AltGraph","CapsLock","Tab","Escape","Dead","Process","´","`","^","¨"].includes(ev.key)) return;
+      // Captura tecles mortes d'accents catalans (´, `, ^, ¨, Dead) sense rebutjar el caràcter compost final (é, í, à, è, ó, ò, ú)!
+      if (ev.repeat || ["Shift","Control","Alt","AltGraph","CapsLock","Tab","Escape","Process"].includes(ev.key)) return;
+      if (ev.key === "Dead" || ["´","`","^","¨"].includes(ev.key)) {
+        if (ev.key === "´" || (ev.code === "Quote" && !ev.shiftKey)) pendingDeadAccent = "acute";
+        else if (ev.key === "`" || (ev.code === "BracketLeft" && !ev.shiftKey)) pendingDeadAccent = "grave";
+        else if (ev.key === "¨" || (ev.code === "Quote" && ev.shiftKey)) pendingDeadAccent = "diaeresis";
+        else if (ev.key === "^" || (ev.code === "BracketLeft" && ev.shiftKey)) pendingDeadAccent = "circumflex";
+        else pendingDeadAccent = "acute";
+        return;
+      }
       if (ev.key.length !== 1) return;
 
-      const typedNorm = ev.key.normalize("NFC");
+      let rawKey = ev.key;
+      if (pendingDeadAccent && DEAD_ACCENT_MAP[pendingDeadAccent] && DEAD_ACCENT_MAP[pendingDeadAccent][rawKey]) {
+        rawKey = DEAD_ACCENT_MAP[pendingDeadAccent][rawKey];
+      }
+      pendingDeadAccent = null;
+
+      const typedNorm = rawKey.normalize("NFC");
       const typed = typedNorm.toLowerCase();
       const lvl = LEVELS.find(l => l.id === state.levelId) || LEVELS[0];
 
@@ -8123,7 +8173,7 @@
 
     function handleTongueKey(ev) {
       const it = tongueState.activeItem;
-      if (!it || tongueState.isCountingDown || ev.ctrlKey || ev.metaKey || ev.altKey || ev.isComposing) return;
+      if (!it || tongueState.isCountingDown || ev.ctrlKey || ev.metaKey || ev.altKey) return;
       if (["Dead","Process","´","`","^","¨"].includes(ev.key)) return;
       if (ev.key.length !== 1) return;
       if (ev.key === " ") ev.preventDefault();
