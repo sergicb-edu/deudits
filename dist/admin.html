@@ -402,6 +402,14 @@
         <button type="button" class="btn-close-modal">✖️</button>
       </div>
 
+      <div id="coteacher-connect-banner" style="display:none;background:#eff6ff;border:2px solid #2563eb;border-radius:12px;padding:0.85rem 1rem;margin-bottom:0.9rem;align-items:center;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;">
+        <div style="font-size:0.88rem;color:#1e3a8a;">
+          <strong>👥 Classe compartida per un altre docent!</strong><br/>
+          Inicia sessió amb el teu compte Google (el mateix correu amb què t'han convidat) per accedir al seguiment i ajustos dels alumnes.
+        </div>
+        <button type="button" id="btn-coteacher-connect-now" class="primary">🔐 Connectar-me a la classe</button>
+      </div>
+
       <div style="background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:0.85rem;margin-bottom:0.9rem;">
         <strong style="color:#14532d;">☁️ Connexió amb Google Drive</strong>
         <div id="cfg-drive-status" style="font-size:0.82rem;color:#166534;margin:0.3rem 0 0.6rem;"></div>
@@ -415,6 +423,20 @@
           <a href="#" id="link-share-classroom" target="_blank" rel="noopener" class="btn-link">🎓 Compartir a Classroom ↗️</a>
         </div>
         <div id="cfg-feedback" style="margin-top:0.45rem;font-size:0.8rem;font-weight:700;color:#15803d;"></div>
+      </div>
+
+      <div id="cfg-coteachers-box" style="display:none;background:#eff6ff;border:1.5px solid #93c5fd;border-radius:10px;padding:0.85rem;margin-bottom:0.9rem;">
+        <strong style="color:#1e3a8a;">👥 Co-Docents de la Classe (Mateixos Permisos)</strong>
+        <p style="font-size:0.8rem;color:#334155;margin:0.25rem 0 0.55rem;">
+          Convida altres mestres amb el seu correu Google perquè accedeixin al mateix panell i seguiment d'alumnes.
+        </p>
+        <div style="display:flex;gap:0.45rem;flex-wrap:wrap;align-items:center;">
+          <input type="email" id="input-coteacher-email" placeholder="correu.docent@escola.cat" style="flex:1;min-width:190px;padding:0.4rem 0.6rem;border:1px solid #94a3b8;border-radius:6px;font-weight:700;" />
+          <button type="button" id="btn-add-coteacher" class="primary">➕ Convidar Co-Docent</button>
+          <button type="button" id="btn-copy-coteacher-link" class="green">🔗 Copiar Enllaç Co-Docent</button>
+        </div>
+        <div id="coteachers-list" style="margin-top:0.5rem;display:flex;gap:0.35rem;flex-wrap:wrap;"></div>
+        <div id="coteacher-feedback" style="margin-top:0.35rem;font-size:0.78rem;font-weight:700;color:#1d4ed8;"></div>
       </div>
 
       <div style="background:#f8fafc;border:1px solid #cbd5e1;border-radius:10px;padding:0.85rem;margin-bottom:0.9rem;">
@@ -978,9 +1000,23 @@
           ? `Connectat com a ${user.name} (${user.email}) · Carpeta: ${folder}`
           : `Google Sheet vinculat · Carpeta: ${folder}`;
         document.getElementById("cfg-connected-links").style.display = "flex";
+        document.getElementById("cfg-coteachers-box").style.display = "block";
         document.getElementById("link-open-gsheet").href = sheetUrl;
         document.getElementById("link-share-classroom").href =
           `https://classroom.google.com/share?url=${encodeURIComponent(shareUrl)}&title=${encodeURIComponent(window.MecanoGoogleAuth.getAppName() + " — Mecanografia")}`;
+
+        const coList = (cloudDriveCache && Array.isArray(cloudDriveCache.coTeachers)) ? cloudDriveCache.coTeachers : [];
+        const coListEl = document.getElementById("coteachers-list");
+        if (coListEl) {
+          coListEl.innerHTML = coList.length === 0
+            ? `<span style="font-size:0.76rem;color:#64748b;">Encara no has convidat cap altre docent.</span>`
+            : coList.map(em => `<span style="background:#ffffff;border:1px solid #93c5fd;color:#1e3a8a;padding:2px 8px;border-radius:999px;font-size:0.76rem;font-weight:800;">👤 ${em}</span>`).join("");
+        }
+        const coBanner = document.getElementById("coteacher-connect-banner");
+        const urlHasSheet = new URLSearchParams(window.location.search).has("sheet");
+        if (coBanner) {
+          coBanner.style.display = (urlHasSheet && !window.MecanoGoogleAuth.hasValidToken()) ? "flex" : "none";
+        }
       } else {
         firstBanner.style.display = "block";
         statusPill.textContent = "No connectat";
@@ -990,6 +1026,7 @@
         btnTopCopyLink.style.display = "none";
         document.getElementById("cfg-drive-status").textContent = "Encara no has connectat cap Google Drive.";
         document.getElementById("cfg-connected-links").style.display = "none";
+        document.getElementById("cfg-coteachers-box").style.display = "none";
       }
     }
 
@@ -1044,6 +1081,53 @@
     btnTopRefresh.onclick = () => refreshFromGoogleDrive(document.getElementById("cfg-feedback"));
     btnTopCopyLink.onclick = copyStudentLink;
     document.getElementById("btn-cfg-copy-link").onclick = copyStudentLink;
+
+    const btnCoBanner = document.getElementById("btn-coteacher-connect-now");
+    if (btnCoBanner) {
+      btnCoBanner.onclick = () => handleGoogleConnect(document.getElementById("input-drive-folder-cfg").value.trim(), document.getElementById("cfg-feedback"));
+    }
+
+    const btnAddCo = document.getElementById("btn-add-coteacher");
+    if (btnAddCo) {
+      btnAddCo.onclick = async () => {
+        if (!window.MecanoGoogleAuth) return;
+        const emailEl = document.getElementById("input-coteacher-email");
+        const fbEl = document.getElementById("coteacher-feedback");
+        const email = emailEl ? emailEl.value.trim() : "";
+        if (!email) return;
+        fbEl.style.color = "#1d4ed8";
+        fbEl.textContent = "⏳ Convidant co-docent i donant permisos al Drive...";
+        try {
+          const prev = (cloudDriveCache && Array.isArray(cloudDriveCache.coTeachers)) ? cloudDriveCache.coTeachers : [];
+          const next = await window.MecanoGoogleAuth.teacherAddCoTeacher(email, prev);
+          if (!cloudDriveCache) cloudDriveCache = { sessions: [], students: [], keyStatsAll: {}, keyStatsByStudent: {}, barretinesAll: {}, barretinesByStudent: {}, studentConfigs: {} };
+          cloudDriveCache.coTeachers = next;
+          localStorage.setItem(CLOUD_CACHE_KEY, JSON.stringify(cloudDriveCache));
+          if (emailEl) emailEl.value = "";
+          updateConnectionUI();
+          fbEl.style.color = "#15803d";
+          fbEl.textContent = `✅ ${email} afegit com a Co-Docent! Passa-li l'Enllaç Co-Docent perquè entri al mateix panell.`;
+        } catch (err) {
+          fbEl.style.color = "#b91c1c";
+          fbEl.textContent = "⚠️ " + (err && err.message ? err.message : String(err));
+        }
+      };
+    }
+
+    const btnCopyCo = document.getElementById("btn-copy-coteacher-link");
+    if (btnCopyCo) {
+      btnCopyCo.onclick = async () => {
+        if (!window.MecanoGoogleAuth) return;
+        const url = window.MecanoGoogleAuth.buildCoTeacherShareLink();
+        const fbEl = document.getElementById("coteacher-feedback");
+        try {
+          await navigator.clipboard.writeText(url);
+          if (fbEl) { fbEl.style.color = "#15803d"; fbEl.textContent = "✅ Enllaç de Co-Docent copiat al porta-retalls!"; }
+        } catch {
+          prompt("Copia aquest enllaç per compartir el panell amb un altre docent:", url);
+        }
+      };
+    }
 
     document.getElementById("btn-save-client-id").onclick = () => {
       if (!window.MecanoGoogleAuth) return;

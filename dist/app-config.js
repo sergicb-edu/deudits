@@ -243,15 +243,31 @@ window.MecanoGoogleAuth = (function () {
     return { id: sheetId, webViewLink: sheetUrl };
   }
 
-  async function teacherConnectAndSetup(customFolderName) {
-    const scopes = [
-      "https://www.googleapis.com/auth/drive.file",
-      "https://www.googleapis.com/auth/userinfo.profile",
-      "https://www.googleapis.com/auth/userinfo.email"
-    ].join(" ");
+  const TEACHER_SCOPES = [
+    "https://www.googleapis.com/auth/drive.file",
+    "https://www.googleapis.com/auth/spreadsheets",
+    "https://www.googleapis.com/auth/userinfo.profile",
+    "https://www.googleapis.com/auth/userinfo.email"
+  ].join(" ");
 
-    await requestAccessToken(scopes, hasValidToken() ? "" : "consent");
+  async function teacherConnectAndSetup(customFolderName) {
+    await requestAccessToken(TEACHER_SCOPES, hasValidToken() ? "" : "consent");
     const user = await fetchUserProfile();
+
+    const params = new URLSearchParams(window.location.search);
+    const urlSheetId = (params.get("sheet") || params.get("teacher_sheet") || "").trim();
+    if (urlSheetId) {
+      const sharedUrl = `https://docs.google.com/spreadsheets/d/${urlSheetId}/edit`;
+      setSheetInfo(urlSheetId, sharedUrl, customFolderName || getAppName());
+      return {
+        user,
+        folderName: customFolderName || getAppName(),
+        sheetId: urlSheetId,
+        sheetUrl: sharedUrl,
+        createdNew: false,
+        isCoTeacher: true
+      };
+    }
 
     const folderName = (customFolderName || localStorage.getItem(LS_FOLDER_NAME) || getAppName()).trim();
     const sheetTitle = `${getAppName()} — Seguiment d'Alumnes`;
@@ -290,10 +306,7 @@ window.MecanoGoogleAuth = (function () {
     const sheetId = sheetIdOverride || getSheetId();
     if (!sheetId) throw new Error("No hi ha cap Google Sheet vinculat.");
     if (!hasValidToken()) {
-      await requestAccessToken(
-        "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
-        ""
-      );
+      await requestAccessToken(TEACHER_SCOPES, "");
     }
 
     const resp = await apiFetch(
@@ -306,11 +319,17 @@ window.MecanoGoogleAuth = (function () {
     const cfgRows = (vr[3] && vr[3].values) || [];
 
     const studentConfigs = {};
+    let coTeachers = [];
     for (const r of cfgRows) {
       const k = String(r[0] || "");
       if (k.startsWith("student_cfg:")) {
         const stuName = k.slice("student_cfg:".length);
         try { studentConfigs[stuName] = JSON.parse(String(r[1] || "{}")); } catch {}
+      } else if (k === "co_teachers") {
+        try {
+          const parsed = JSON.parse(String(r[1] || "[]"));
+          if (Array.isArray(parsed)) coTeachers = parsed;
+        } catch {}
       }
     }
 
@@ -375,7 +394,8 @@ window.MecanoGoogleAuth = (function () {
       keyStatsByStudent,
       barretinesAll,
       barretinesByStudent,
-      studentConfigs
+      studentConfigs,
+      coTeachers
     };
   }
 
@@ -383,10 +403,7 @@ window.MecanoGoogleAuth = (function () {
     const sheetId = getSheetId();
     if (!sheetId) throw new Error("No hi ha cap Google Sheet vinculat.");
     if (!hasValidToken()) {
-      await requestAccessToken(
-        "https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/userinfo.email",
-        ""
-      );
+      await requestAccessToken(TEACHER_SCOPES, "");
     }
     const key = `student_cfg:${studentName}`;
     await apiFetch(
@@ -532,6 +549,53 @@ window.MecanoGoogleAuth = (function () {
     }
   }
 
+  async function teacherAddCoTeacher(email, existingList = []) {
+    const cleanEmail = String(email || "").trim().toLowerCase();
+    if (!cleanEmail || !cleanEmail.includes("@")) {
+      throw new Error("Introdueix un correu electrònic vàlid.");
+    }
+    const sheetId = getSheetId();
+    if (!sheetId) throw new Error("No hi ha cap Google Sheet vinculat.");
+    if (!hasValidToken()) {
+      await requestAccessToken(TEACHER_SCOPES, "");
+    }
+    // 1. Atorga permís d'Editor al Google Sheet de la classe al nou docent
+    await apiFetch(
+      `https://www.googleapis.com/drive/v3/files/${sheetId}/permissions?sendNotificationEmail=true`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          type: "user",
+          role: "writer",
+          emailAddress: cleanEmail
+        })
+      }
+    );
+    // 2. Desa la llista de co-docents a la pestanya Config del Sheet
+    const nextList = Array.from(new Set([...(existingList || []), cleanEmail]));
+    await apiFetch(
+      `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/Config!A:B:append?valueInputOption=RAW`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ values: [["co_teachers", JSON.stringify(nextList)]] })
+      }
+    );
+    return nextList;
+  }
+
+  function buildCoTeacherShareLink() {
+    const sheetId = getSheetId();
+    const cid = getClientId();
+    const base = new URL("./admin.html", window.location.href);
+    if (sheetId) base.searchParams.set("sheet", sheetId);
+    if (cid && !(window.MECANO_CONFIG && window.MECANO_CONFIG.GOOGLE_CLIENT_ID)) {
+      base.searchParams.set("cid", cid);
+    }
+    return base.toString();
+  }
+
   function buildStudentShareLink() {
     const sheetId = getSheetId();
     const cid = getClientId();
@@ -560,10 +624,12 @@ window.MecanoGoogleAuth = (function () {
     teacherConnectAndSetup,
     teacherFetchDashboardData,
     teacherSaveStudentConfig,
+    teacherAddCoTeacher,
     studentSignIn,
     studentFetchMyConfig,
     studentFetchClassLeaderboard,
     studentAppendSession,
-    buildStudentShareLink
+    buildStudentShareLink,
+    buildCoTeacherShareLink
   };
 })();

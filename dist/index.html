@@ -144,6 +144,15 @@
 
   <script>
     (function () {
+      // Si algú obre l'enllaç amb ?teacher_sheet=..., és un co-docent: redirigim al Panell Docent amb la classe vinculada!
+      if (window.location.search && window.location.search.includes("teacher_sheet=")) {
+        const sp = new URLSearchParams(window.location.search);
+        const ts = sp.get("teacher_sheet");
+        if (ts) {
+          window.location.replace("./admin.html?sheet=" + encodeURIComponent(ts));
+          return;
+        }
+      }
       // Si algú obre l'enllaç amb ?sheet=..., és un alumne: redirigim directament al joc!
       if (window.location.search && window.location.search.includes("sheet=")) {
         window.location.replace("./student-intercalat.html" + window.location.search);
