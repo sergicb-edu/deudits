@@ -726,6 +726,8 @@
             const minb = Number(sc.minBarretines || defaultTeacherCfg.minBarretines || 3);
             const comp = sc.tongueCompetition !== undefined && sc.tongueCompetition !== null ? String(sc.tongueCompetition) : "global";
             const shortS = sc.shortSession === "1" || sc.shortSession === true ? "1" : "0";
+            const focusS = sc.focusNese === "1" || sc.focusNese === true ? "1" : "0";
+            const latS = sc.lateralitat === "1" || sc.lateralitat === true ? "1" : "0";
             const safeStu = stu.replace(/"/g, "&quot;");
             return `
               <td>
@@ -745,6 +747,14 @@
                   <select class="stu-len-sel" data-stu="${safeStu}" style="font-size:0.75rem;padding:2px 5px;border-radius:6px;border:1px solid #86efac;font-weight:700;">
                     <option value="0" ${shortS === "0" ? "selected" : ""}>📏 Sessió: Estàndard (24)</option>
                     <option value="1" ${shortS === "1" ? "selected" : ""}>🌱 Sessió: Curta NESE (12)</option>
+                  </select>
+                  <select class="stu-focus-sel" data-stu="${safeStu}" style="font-size:0.75rem;padding:2px 5px;border-radius:6px;border:1px solid #fde047;background:#fefce8;font-weight:700;">
+                    <option value="0" ${focusS === "0" ? "selected" : ""}>🎯 Focus XL NESE: No</option>
+                    <option value="1" ${focusS === "1" ? "selected" : ""}>🎯 Focus XL NESE: SÍ (Sense distraccions)</option>
+                  </select>
+                  <select class="stu-lat-sel" data-stu="${safeStu}" style="font-size:0.75rem;padding:2px 5px;border-radius:6px;border:1px solid #86efac;background:#f0fdf4;font-weight:700;">
+                    <option value="0" ${latS === "0" ? "selected" : ""}>👐 Gimnàs Lateralitat: Opcional</option>
+                    <option value="1" ${latS === "1" ? "selected" : ""}>👐 Gimnàs Lateralitat: Recomanat</option>
                   </select>
                   <select class="stu-comp-sel" data-stu="${safeStu}" style="font-size:0.75rem;padding:2px 5px;border-radius:6px;border:1px solid #c4b5fd;font-weight:700;">
                     <option value="global" ${comp === "global" ? "selected" : ""}>🗣️ Companys: Seguir global</option>
@@ -786,6 +796,8 @@
         const diffEl = tbody.querySelector(`.stu-diff-sel[data-stu="${CSS.escape(stu)}"]`);
         const minbEl = tbody.querySelector(`.stu-minb-sel[data-stu="${CSS.escape(stu)}"]`);
         const lenEl  = tbody.querySelector(`.stu-len-sel[data-stu="${CSS.escape(stu)}"]`);
+        const focEl  = tbody.querySelector(`.stu-focus-sel[data-stu="${CSS.escape(stu)}"]`);
+        const latEl  = tbody.querySelector(`.stu-lat-sel[data-stu="${CSS.escape(stu)}"]`);
         const compEl = tbody.querySelector(`.stu-comp-sel[data-stu="${CSS.escape(stu)}"]`);
         const stEl = tbody.querySelector(`.stu-cfg-status[data-stu="${CSS.escape(stu)}"]`);
         if (!diffEl || !minbEl) return;
@@ -793,6 +805,8 @@
           difficulty: diffEl.value,
           minBarretines: Number(minbEl.value || 3),
           shortSession: lenEl ? lenEl.value : "0",
+          focusNese: focEl ? focEl.value : "0",
+          lateralitat: latEl ? latEl.value : "0",
           tongueCompetition: compEl ? compEl.value : "global"
         };
         if (stEl) { stEl.style.color = "#1d4ed8"; stEl.textContent = "⏳ Desant..."; }
@@ -810,7 +824,7 @@
           if (stEl) { stEl.style.color = "#dc2626"; stEl.textContent = "⚠️ Error en desar"; }
         }
       }
-      tbody.querySelectorAll(".stu-diff-sel, .stu-minb-sel, .stu-len-sel, .stu-comp-sel").forEach(sel => {
+      tbody.querySelectorAll(".stu-diff-sel, .stu-minb-sel, .stu-len-sel, .stu-focus-sel, .stu-lat-sel, .stu-comp-sel").forEach(sel => {
         sel.onchange = () => savePerStudentCfg(sel.dataset.stu);
       });
     }

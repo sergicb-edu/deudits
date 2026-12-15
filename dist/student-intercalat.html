@@ -34,6 +34,65 @@
       --card-bg: #111827;
       --border-col: #ffffff;
     }
+    body.focus-nese {
+      --bg-main: #000000;
+      --text-main: #ffffff;
+      --card-bg: #0f172a;
+      --border-col: #fde047;
+    }
+    body.focus-nese.is-playing .topbar-sub,
+    body.focus-nese.is-playing #student-mastery-badge,
+    body.focus-nese.is-playing #btn-open-album,
+    body.focus-nese.is-playing #header-barretines,
+    body.focus-nese.is-playing #btn-student-google,
+    body.focus-nese.is-playing #btn-speak-arcade,
+    body.focus-nese.is-playing #arcade-hint-text,
+    body.focus-nese.is-playing #arcade-act-badge,
+    body.focus-nese.is-playing #arcade-lives,
+    body.focus-nese.is-playing #hands-panel {
+      display: none !important;
+    }
+    body.focus-nese.is-playing .support-dock {
+      grid-template-columns: 1fr !important;
+    }
+    body.focus-nese.is-playing .play-card > div:first-child,
+    body.focus-nese.is-playing .play-card > div:last-child {
+      display: none !important;
+    }
+    body.focus-nese .prompt-tape {
+      font-size: 1.9em;
+      background: #000000;
+      color: #ffffff;
+      border: 3px solid #fde047;
+    }
+    body.focus-nese .kb-key {
+      width: 3.35rem;
+      height: 3.05rem;
+      font-size: 1.18rem;
+      font-weight: 900;
+      border-width: 3px;
+    }
+    body.focus-nese .kb-space {
+      width: 16.5rem;
+    }
+    body.focus-nese .kb-key.kb-left-hand {
+      background: #14532d;
+      color: #dcfce7;
+      border-color: #4ade80;
+    }
+    body.focus-nese .kb-key.kb-right-hand {
+      background: #1e3a8a;
+      color: #dbeafe;
+      border-color: #60a5fa;
+    }
+    body.focus-nese .kb-key.kb-target {
+      background: #fde047 !important;
+      color: #000000 !important;
+      border-color: #ffffff !important;
+      box-shadow: 0 0 0 4px #fde047, 0 0 18px rgba(253, 224, 71, 0.85) !important;
+      transform: scale(1.1);
+      z-index: 2;
+    }
     body.dyslexia-font {
       letter-spacing: 0.08em;
       word-spacing: 0.18em;
@@ -539,6 +598,7 @@
           <button type="button" id="cfg-hands"><span>🖐️ Mans guia</span><strong id="val-hands">Visibles</strong></button>
           <button type="button" id="cfg-font"><span>🔠 Mida de lletra</span><strong id="val-font">100%</strong></button>
           <button type="button" id="cfg-contrast"><span>🌓 Alt contrast</span><strong id="val-contrast">No</strong></button>
+          <button type="button" id="cfg-focus"><span>🎯 Mode Focus / Visió XL</span><strong id="val-focus">No</strong></button>
           <button type="button" id="cfg-dyslexia"><span>📏 Lletra espaiada</span><strong id="val-dyslexia">No</strong></button>
           <button type="button" id="cfg-difficulty"><span>🎚️ Dificultat dels jocs</span><strong id="val-difficulty">Normal</strong></button>
           <hr style="width:100%;border:0;border-top:1px solid #cbd5e1;margin:0.2rem 0;" />
@@ -551,12 +611,46 @@
     <main class="view-screen active" id="screen-home">
       <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.7rem;">
         <h2 style="margin:0;font-size:1.25rem;">🗺️ Tria el teu nivell</h2>
-        <button type="button" id="btn-diagnostic-zero" style="background:#fef3c7;border-color:#f59e0b;color:#78350f;font-size:0.85rem;font-weight:800;">
-          🎯 Comprova el teu nivell!
-        </button>
+        <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+          <button type="button" id="btn-open-lateralitat" style="background:linear-gradient(90deg,#dcfce7 0%,#dbeafe 100%);border:2.5px solid #16a34a;color:#0f172a;font-size:0.86rem;font-weight:900;">
+            👐 Gimnàs de Lateralitat
+          </button>
+          <button type="button" id="btn-diagnostic-zero" style="background:#fef3c7;border-color:#f59e0b;color:#78350f;font-size:0.85rem;font-weight:800;">
+            🎯 Comprova el teu nivell!
+          </button>
+        </div>
+      </div>
+      <div id="lat-recommend-banner" style="display:none;background:linear-gradient(90deg,#dcfce7,#dbeafe);border:2.5px solid #16a34a;border-radius:0.85rem;padding:0.55rem 0.9rem;margin-bottom:0.65rem;font-weight:800;font-size:0.88rem;color:#0f172a;align-items:center;justify-content:space-between;gap:0.5rem;flex-wrap:wrap;">
+        <span>🌟 El teu mestre et recomana escalfar primer al <strong>Gimnàs de Lateralitat (dues mans alhora)</strong>!</span>
+        <button type="button" id="btn-lat-banner-go" style="background:#16a34a;color:#ffffff;border:2px solid #14532d;font-weight:900;font-size:0.82rem;">Anar-hi ara →</button>
       </div>
       <div class="levels-grid" id="levels-grid"></div>
     </main>
+
+    <!-- PANTALLA 1B: GIMNÀS DE LATERALITAT (ESQUERRA vs DRETA + DUES MANS ALHORA) -->
+    <section class="view-screen" id="screen-lateralitat">
+      <div style="background:var(--card-bg);border:3px solid #16a34a;border-radius:1rem;padding:0.85rem 1rem;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:0.5rem;margin-bottom:0.55rem;">
+          <div>
+            <h2 style="margin:0;font-size:1.2rem;color:#15803d;">👐 Gimnàs de Lateralitat · Dues Mans al Teclat</h2>
+            <div id="lat-subtitle" style="font-size:0.82rem;opacity:0.85;">Deixa una mà a cada banda! Quan vegis la barra daurada, prem <strong>les dues tecles alhora</strong>!</div>
+          </div>
+          <div style="display:flex;gap:0.4rem;flex-wrap:wrap;" id="lat-stage-btns">
+            <button type="button" class="lat-stage-btn" data-stage="fj" style="font-weight:900;font-size:0.82rem;">1️⃣ F i J (Índexs)</button>
+            <button type="button" class="lat-stage-btn" data-stage="dk" style="font-weight:900;font-size:0.82rem;">2️⃣ D i K (Cors)</button>
+            <button type="button" class="lat-stage-btn" data-stage="sl" style="font-weight:900;font-size:0.82rem;">3️⃣ S i L (Anulars)</button>
+          </div>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:center;background:#0f172a;color:#ffffff;padding:0.4rem 0.8rem;border-radius:0.6rem;margin-bottom:0.45rem;font-family:ui-monospace,Consolas,monospace;font-size:0.9rem;">
+          <span id="lat-progress">Repte: 0 / 12</span>
+          <span id="lat-feedback-pill" style="color:#fde047;font-weight:900;">👐 Col·loca les dues mans!</span>
+          <button type="button" id="btn-lat-restart" style="font-size:0.78rem;padding:0.2rem 0.6rem;">🔄 Reiniciar</button>
+        </div>
+
+        <canvas id="lat-canvas" width="880" height="310" style="width:100%;height:310px;display:block;border-radius:0.75rem;border:3px solid #1e293b;background:#0f172a;"></canvas>
+      </div>
+    </section>
 
     <!-- PANTALLA 2: MAPA PLA 2D DEL NIVELL (SENSE TEXTOS LLARGS — NESE!) -->
     <section class="view-screen" id="screen-phases">
@@ -1225,8 +1319,9 @@
       soundEnabled: true,
       showHands: true,
       fontScale: 1,
-      highContrast: false,
-      dyslexia: false,
+      highContrast: Boolean(saved.highContrast),
+      focusNese: Boolean(saved.focusNese),
+      dyslexia: Boolean(saved.dyslexia),
       freeUnlock: false,
 
       ignitionPressed: {},
@@ -1282,7 +1377,10 @@
       try {
         localStorage.setItem("deudits_pilot_intercalat_v1", JSON.stringify({
           stepBarretines: state.stepBarretines,
-          proverbHistory: state.proverbHistory
+          proverbHistory: state.proverbHistory,
+          focusNese: state.focusNese,
+          highContrast: state.highContrast,
+          dyslexia: state.dyslexia
         }));
       } catch {}
     }
@@ -1497,6 +1595,17 @@
               else if (myCfg.tongueCompetition === "1" || myCfg.tongueCompetition === true) state.tongueCompetition = true;
               if (myCfg.shortSession === "1" || myCfg.shortSession === true) state.shortSession = true;
               else if (myCfg.shortSession === "0" || myCfg.shortSession === false) state.shortSession = false;
+              if (myCfg.focusNese === "1" || myCfg.focusNese === true) {
+                state.focusNese = true;
+                applyA11yFromState();
+              } else if (myCfg.focusNese === "0" || myCfg.focusNese === false) {
+                state.focusNese = false;
+                applyA11yFromState();
+              }
+              if (myCfg.lateralitat === "1" || myCfg.lateralitat === true) {
+                state.recommendLateralitat = true;
+                renderHomeLevels();
+              }
               const dv = document.getElementById("val-difficulty");
               const dl = { suau: "🐢 Suau", normal: "🦊 Normal", rapid: "⚡ Ràpid" };
               if (dv) dv.textContent = dl[state.difficulty] || "🦊 Normal";
@@ -2620,14 +2729,15 @@
     // =========================================================================
     function showScreen(screenName) {
       state.screen = screenName;
-      ["home", "phases", "tongue", "ignition", "cutscene", "play", "result"].forEach(s => {
+      document.body.classList.toggle("is-playing", screenName === "play" || screenName === "lateralitat");
+      ["home", "phases", "tongue", "lateralitat", "ignition", "cutscene", "play", "result"].forEach(s => {
         const el = document.getElementById(`screen-${s}`);
         if (el) el.classList.toggle("active", s === screenName);
       });
 
       document.getElementById("btn-back").style.display = screenName === "home" ? "none" : "inline-block";
       const lvl = LEVELS.find(l => l.id === state.levelId) || LEVELS[0];
-      document.getElementById("header-breadcrumb").textContent = screenName === "home" ? "Mapa" : `Nivell ${lvl.order}`;
+      document.getElementById("header-breadcrumb").textContent = screenName === "home" ? "Mapa" : screenName === "lateralitat" ? "Gimnàs de Lateralitat" : `Nivell ${lvl.order}`;
 
       const totalB = Object.entries(state.stepBarretines)
         .filter(([k]) => !k.endsWith(".G4") && !k.endsWith(".G5") && !k.endsWith(".EXTRA") && !k.startsWith("EMB."))
@@ -2638,12 +2748,18 @@
       const flEl = document.getElementById("header-flowers");
       if (flEl) flEl.textContent = String(totalFlowers);
 
+      const recBan = document.getElementById("lat-recommend-banner");
+      if (recBan) recBan.style.display = state.recommendLateralitat ? "flex" : "none";
       if (screenName === "home") {
         state.arcadeRunning = false;
+        stopLateralitat();
         renderHomeLevels();
       } else if (screenName === "phases") {
         state.arcadeRunning = false;
+        stopLateralitat();
         renderLevelPhases();
+      } else if (screenName !== "lateralitat") {
+        stopLateralitat();
       }
     }
 
@@ -4108,10 +4224,10 @@
           ctx.lineWidth = 2.5;
           ctx.strokeRect(cardX, cardY, 210, 44);
 
-          ctx.font = "26px sans-serif";
+          ctx.font = (state.focusNese || state.highContrast) ? "28px sans-serif" : "26px sans-serif";
           ctx.fillText(it.itemIcon, cardX + 10, cardY + 32);
           ctx.fillStyle = "#0f172a";
-          ctx.font = "bold 14px sans-serif";
+          ctx.font = (state.focusNese || state.highContrast) ? "900 17px sans-serif" : "bold 14px sans-serif";
           ctx.fillText(it.itemName, cardX + 44, cardY + 27);
 
           // Mostra les lletres que estàs escrivint per classificar-lo (buffer lliure de 3 lletres!)
@@ -6060,19 +6176,26 @@
 
     function drawWordBox(ctx, word, typedIndex, x, y, isPrimary = true) {
       const disp = word.replace(" ", "␣");
-      const w = Math.max(62, disp.length * 16 + 18);
-      ctx.fillStyle = "#0f172a";
-      ctx.fillRect(x, y, w, 26);
-      ctx.strokeStyle = isPrimary ? "#fde047" : "#64748b";
-      ctx.lineWidth = isPrimary ? 2.5 : 1.5;
-      ctx.strokeRect(x, y, w, 26);
+      const isBig = Boolean(state.focusNese || state.highContrast);
+      const charStep = isBig ? 24 : 15;
+      const boxH = isBig ? 40 : 26;
+      const padX = isBig ? 14 : 9;
+      const w = Math.max(isBig ? 86 : 62, disp.length * charStep + padX * 2);
+      const drawX = Math.max(8, Math.min(880 - w - 8, x));
+      const drawY = Math.max(8, Math.min(250 - boxH - 8, y));
 
-      ctx.font = "bold 16px Consolas, monospace";
-      let tx = x + 9;
+      ctx.fillStyle = isBig ? "#000000" : "#0f172a";
+      ctx.fillRect(drawX, drawY, w, boxH);
+      ctx.strokeStyle = isPrimary ? "#fde047" : (isBig ? "#ffffff" : "#64748b");
+      ctx.lineWidth = isBig ? (isPrimary ? 4 : 2.5) : (isPrimary ? 2.5 : 1.5);
+      ctx.strokeRect(drawX, drawY, w, boxH);
+
+      ctx.font = isBig ? "900 26px Consolas, monospace" : "bold 16px Consolas, monospace";
+      let tx = drawX + padX;
       for (let i = 0; i < disp.length; i++) {
         ctx.fillStyle = i < typedIndex ? "#4ade80" : (i === typedIndex && isPrimary ? "#fde047" : "#ffffff");
-        ctx.fillText(disp[i], tx, y + 18);
-        tx += 15;
+        ctx.fillText(disp[i], tx, drawY + (isBig ? 28 : 18));
+        tx += charStep;
       }
     }
 
@@ -6593,32 +6716,37 @@
           const clevy = getClevyKeyStyle(code, k.charNormal);
           const kDiv = document.createElement("div");
           const isTarget = targetKey && targetKey.code === code;
-          kDiv.className = `kb-key ${code === "Space" ? "kb-space" : ""} ${isTarget ? "kb-target" : ""}`;
-          kDiv.style.backgroundColor = clevy.bg;
-          kDiv.style.color = clevy.fg;
-          kDiv.style.borderColor = isTarget ? "#fde047" : clevy.border;
+          const handCls = k.finger.startsWith("L-") ? "kb-left-hand" : k.finger.startsWith("R-") ? "kb-right-hand" : "";
+          kDiv.className = `kb-key ${code === "Space" ? "kb-space" : ""} ${handCls} ${isTarget ? "kb-target" : ""}`;
+          if (!state.focusNese) {
+            kDiv.style.backgroundColor = clevy.bg;
+            kDiv.style.color = clevy.fg;
+            kDiv.style.borderColor = isTarget ? "#fde047" : clevy.border;
+          }
           if (isTarget) {
             kDiv.style.boxShadow = "0 0 0 4px #fde047";
             kDiv.style.transform = "scale(1.09)";
             kDiv.style.zIndex = "3";
           }
-          kDiv.innerHTML = `<span>${k.label}</span>${k.isHomeKey ? `<span class="kb-home-dot">${code==="KeyF"||code==="KeyJ"?"▬":"•"}</span>` : ""}<span class="kb-finger-tag" style="color:${clevy.fg};">${fMeta.short}</span>`;
+          kDiv.innerHTML = `<span>${k.label}</span>${k.isHomeKey ? `<span class="kb-home-dot">${code==="KeyF"||code==="KeyJ"?"▬":"•"}</span>` : ""}<span class="kb-finger-tag" style="color:${state.focusNese ? "inherit" : clevy.fg};">${fMeta.short}</span>`;
           rDiv.appendChild(kDiv);
         }
         kb.appendChild(rDiv);
       }
 
-      // Llegenda de colors del Teclat Clevy
-      const leg = document.createElement("div");
-      leg.style.cssText = "display:flex;justify-content:center;gap:0.75rem;font-size:0.68rem;font-weight:700;margin-top:0.15rem;opacity:0.9;";
-      leg.innerHTML = `
-        <span>🎨 <strong>Teclat Clevy:</strong></span>
-        <span><i style="display:inline-block;width:10px;height:10px;background:#38bdf8;border-radius:2px;vertical-align:middle;"></i> Vocals</span>
-        <span><i style="display:inline-block;width:10px;height:10px;background:#1e3a8a;border-radius:2px;vertical-align:middle;"></i> Consonants</span>
-        <span><i style="display:inline-block;width:10px;height:10px;background:#f97316;border-radius:2px;vertical-align:middle;"></i> Puntuació</span>
-        <span><i style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:2px;vertical-align:middle;"></i> Espai</span>
-      `;
-      kb.appendChild(leg);
+      if (!state.focusNese) {
+        // Llegenda de colors del Teclat Clevy
+        const leg = document.createElement("div");
+        leg.style.cssText = "display:flex;justify-content:center;gap:0.75rem;font-size:0.68rem;font-weight:700;margin-top:0.15rem;opacity:0.9;";
+        leg.innerHTML = `
+          <span>🎨 <strong>Teclat Clevy:</strong></span>
+          <span><i style="display:inline-block;width:10px;height:10px;background:#38bdf8;border-radius:2px;vertical-align:middle;"></i> Vocals</span>
+          <span><i style="display:inline-block;width:10px;height:10px;background:#1e3a8a;border-radius:2px;vertical-align:middle;"></i> Consonants</span>
+          <span><i style="display:inline-block;width:10px;height:10px;background:#f97316;border-radius:2px;vertical-align:middle;"></i> Puntuació</span>
+          <span><i style="display:inline-block;width:10px;height:10px;background:#16a34a;border-radius:2px;vertical-align:middle;"></i> Espai</span>
+        `;
+        kb.appendChild(leg);
+      }
 
       const dock = document.getElementById("support-dock");
       const handsPanel = document.getElementById("hands-panel");
@@ -6897,6 +7025,12 @@
         return;
       }
 
+      if (state.screen === "lateralitat") {
+        if (ev.key === " ") ev.preventDefault();
+        handleLateralitatKey(typed);
+        return;
+      }
+
       if (state.screen !== "play") return;
 
       if (state.phaseType === "arcade") {
@@ -6955,7 +7089,7 @@
           return;
         }
       }
-      if (state.screen === "phases") showScreen("home");
+      if (state.screen === "phases" || state.screen === "lateralitat") showScreen("home");
       else showScreen("phases");
     };
 
@@ -6982,15 +7116,34 @@
       document.documentElement.style.setProperty("--font-scale", state.fontScale);
       document.getElementById("val-font").textContent = `${Math.round(state.fontScale * 100)}%`;
     };
+    function applyA11yFromState() {
+      document.body.classList.toggle("high-contrast", state.highContrast);
+      document.body.classList.toggle("focus-nese", state.focusNese);
+      document.body.classList.toggle("dyslexia-font", state.dyslexia);
+      const vc = document.getElementById("val-contrast");
+      const vf = document.getElementById("val-focus");
+      const vd = document.getElementById("val-dyslexia");
+      if (vc) vc.textContent = state.highContrast ? "Sí" : "No";
+      if (vf) vf.textContent = state.focusNese ? "Sí (XL)" : "No";
+      if (vd) vd.textContent = state.dyslexia ? "Sí" : "No";
+      if (state.screen === "play") renderSupportKeyboardAndHands(state.phaseType === "arcade" ? getPrimaryExpectedArcadeChar() : (state.sequence[state.cursor] || ""));
+    }
+    applyA11yFromState();
+
     document.getElementById("cfg-contrast").onclick = () => {
       state.highContrast = !state.highContrast;
-      document.body.classList.toggle("high-contrast", state.highContrast);
-      document.getElementById("val-contrast").textContent = state.highContrast ? "Sí" : "No";
+      applyA11yFromState();
+      saveProgress();
+    };
+    document.getElementById("cfg-focus").onclick = () => {
+      state.focusNese = !state.focusNese;
+      applyA11yFromState();
+      saveProgress();
     };
     document.getElementById("cfg-dyslexia").onclick = () => {
       state.dyslexia = !state.dyslexia;
-      document.body.classList.toggle("dyslexia-font", state.dyslexia);
-      document.getElementById("val-dyslexia").textContent = state.dyslexia ? "Sí" : "No";
+      applyA11yFromState();
+      saveProgress();
     };
     const diffLabels = { suau: "🐢 Suau", normal: "🦊 Normal", rapid: "⚡ Ràpid" };
     const diffBtn = document.getElementById("cfg-difficulty");
@@ -7026,6 +7179,343 @@
     if (skipIgnBtn) skipIgnBtn.onclick = () => launchActiveStep();
     document.getElementById("btn-restart-tape").onclick = () => launchActiveStep();
     document.getElementById("btn-restart-arcade").onclick = () => launchActiveStep();
+
+    // =========================================================================
+    // GIMNÀS DE LATERALITAT (ESQUERRA vs DRETA + REPTES SIMULTANIS A DUES MANS)
+    // =========================================================================
+    const LAT_STAGES = {
+      fj: { left: "f", right: "j", label: "Índexs (F i J)" },
+      dk: { left: "d", right: "k", label: "Cors (D i K)" },
+      sl: { left: "s", right: "l", label: "Anulars (S i L)" }
+    };
+    const latState = {
+      stage: "fj",
+      running: false,
+      animId: null,
+      targets: [],
+      done: 0,
+      total: 12,
+      dualDone: 0,
+      leftFlash: 0,
+      rightFlash: 0,
+      wrongFlash: 0,
+      bannerMsg: "",
+      bannerTimer: 0,
+      particles: []
+    };
+
+    function stopLateralitat() {
+      latState.running = false;
+      if (latState.animId) {
+        cancelAnimationFrame(latState.animId);
+        latState.animId = null;
+      }
+    }
+
+    function openLateralitatGym(stageKey = "fj") {
+      latState.stage = LAT_STAGES[stageKey] ? stageKey : "fj";
+      showScreen("lateralitat");
+      startLateralitatRound(latState.stage);
+    }
+
+    function startLateralitatRound(stageKey) {
+      stopLateralitat();
+      if (stageKey && LAT_STAGES[stageKey]) latState.stage = stageKey;
+      const st = LAT_STAGES[latState.stage];
+      document.querySelectorAll(".lat-stage-btn").forEach(btn => {
+        const active = btn.dataset.stage === latState.stage;
+        btn.style.background = active ? "#16a34a" : "#e2e8f0";
+        btn.style.color = active ? "#ffffff" : "#0f172a";
+        btn.style.borderColor = active ? "#14532d" : "#94a3b8";
+      });
+
+      // Seqüència de 12 reptes: esquerra, dreta i reptes simultanis (ambdues mans alhora!)
+      const pattern = ["left", "right", "left", "both", "right", "left", "both", "right", "both", "left", "right", "both"];
+      latState.targets = pattern.map((kind, i) => ({
+        id: i,
+        kind,
+        leftChar: st.left,
+        rightChar: st.right,
+        y: 26,
+        speed: state.difficulty === "suau" ? 0.65 : state.difficulty === "rapid" ? 1.25 : 0.9,
+        leftHitAt: 0,
+        rightHitAt: 0
+      }));
+      latState.done = 0;
+      latState.total = latState.targets.length;
+      latState.dualDone = 0;
+      latState.leftFlash = 0;
+      latState.rightFlash = 0;
+      latState.wrongFlash = 0;
+      latState.bannerMsg = "👐 Col·loca les dues mans!";
+      latState.bannerTimer = 80;
+      latState.particles = [];
+      latState.running = true;
+      updateLateralitatHud();
+      tickLateralitat();
+    }
+
+    function updateLateralitatHud() {
+      const pEl = document.getElementById("lat-progress");
+      const fEl = document.getElementById("lat-feedback-pill");
+      if (pEl) pEl.textContent = `Repte: ${latState.done} / ${latState.total}`;
+      if (fEl) {
+        const cur = latState.targets[0];
+        if (!latState.running) fEl.textContent = `🎉 Completat! ${latState.dualDone} reptes a dues mans!`;
+        else if (cur && cur.kind === "both") fEl.textContent = `⚡ DUES MANS ALHORA: ${cur.leftChar.toUpperCase()} + ${cur.rightChar.toUpperCase()}!`;
+        else if (cur && cur.kind === "left") fEl.textContent = `⬅️ MÀ ESQUERRA: prem ${cur.leftChar.toUpperCase()}`;
+        else if (cur) fEl.textContent = `MÀ DRETA: prem ${cur.rightChar.toUpperCase()} ➡️`;
+      }
+    }
+
+    function spawnLatParticles(x, y, col) {
+      for (let i = 0; i < 12; i++) {
+        const a = (Math.PI * 2 * i) / 12;
+        latState.particles.push({ x, y, vx: Math.cos(a) * (1.8 + Math.random() * 2), vy: Math.sin(a) * (1.8 + Math.random() * 2), life: 24, col });
+      }
+    }
+
+    function handleLateralitatKey(typed) {
+      if (!latState.running || latState.targets.length === 0) return;
+      const cur = latState.targets[0];
+      const now = performance.now();
+      const L = cur.leftChar;
+      const R = cur.rightChar;
+
+      if (cur.kind === "left") {
+        if (typed === L) {
+          latState.leftFlash = 20;
+          spawnLatParticles(220, Math.min(210, cur.y + 24), "#4ade80");
+          sfxTone(523.25, 90, "triangle", 0.08);
+          advanceLateralitatTarget(false);
+        } else {
+          latState.wrongFlash = 18;
+          latState.bannerMsg = `⬅️ Ara toca la MÀ ESQUERRA (${L.toUpperCase()})!`;
+          latState.bannerTimer = 55;
+          sfxError();
+        }
+        return;
+      }
+
+      if (cur.kind === "right") {
+        if (typed === R) {
+          latState.rightFlash = 20;
+          spawnLatParticles(660, Math.min(210, cur.y + 24), "#60a5fa");
+          sfxTone(659.25, 90, "triangle", 0.08);
+          advanceLateralitatTarget(false);
+        } else {
+          latState.wrongFlash = 18;
+          latState.bannerMsg = `MÀ DRETA (${R.toUpperCase()}) ➡️!`;
+          latState.bannerTimer = 55;
+          sfxError();
+        }
+        return;
+      }
+
+      // Repte SIMULTANI (totes dues mans dins d'una finestra còmoda de 650 ms!)
+      if (typed === L) {
+        cur.leftHitAt = now;
+        latState.leftFlash = 18;
+      } else if (typed === R) {
+        cur.rightHitAt = now;
+        latState.rightFlash = 18;
+      } else {
+        latState.wrongFlash = 16;
+        sfxError();
+        return;
+      }
+
+      if (cur.leftHitAt > 0 && cur.rightHitAt > 0 && Math.abs(cur.leftHitAt - cur.rightHitAt) <= 650) {
+        latState.leftFlash = 26;
+        latState.rightFlash = 26;
+        spawnLatParticles(220, Math.min(210, cur.y + 24), "#fde047");
+        spawnLatParticles(660, Math.min(210, cur.y + 24), "#fde047");
+        sfxActionSuccess();
+        latState.bannerMsg = "🌟 DUES MANS ALHORA! GENIAL!";
+        latState.bannerTimer = 65;
+        advanceLateralitatTarget(true);
+      } else {
+        sfxTone(440, 50, "sine", 0.05);
+      }
+    }
+
+    function advanceLateralitatTarget(wasDual) {
+      if (wasDual) latState.dualDone++;
+      latState.targets.shift();
+      latState.done++;
+      if (latState.done >= latState.total) {
+        latState.running = false;
+        latState.bannerMsg = `🏆 COMPLETAT! ${latState.dualDone} reptes a dues mans!`;
+        latState.bannerTimer = 9999;
+        sfxFanfare();
+      }
+      updateLateralitatHud();
+    }
+
+    function drawLatHandPad(ctx, cx, cy, isLeft, keyLabel, flashFrames, isHigh) {
+      const active = flashFrames > 0;
+      const baseCol = isLeft ? (isHigh ? "#064e3b" : "#16a34a") : (isHigh ? "#1e3a8a" : "#2563eb");
+      const glowCol = isLeft ? "#4ade80" : "#60a5fa";
+      ctx.fillStyle = active ? "#fde047" : baseCol;
+      ctx.strokeStyle = active ? "#ffffff" : glowCol;
+      ctx.lineWidth = active ? 4 : 3;
+      ctx.fillRect(cx - 88, cy, 176, 52);
+      ctx.strokeRect(cx - 88, cy, 176, 52);
+
+      ctx.fillStyle = active ? "#000000" : "#ffffff";
+      ctx.font = "900 16px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(isLeft ? `🤚 MÀ ESQUERRA · [${keyLabel.toUpperCase()}]` : `[${keyLabel.toUpperCase()}] · MÀ DRETA 🤚`, cx, cy + 31);
+      ctx.textAlign = "left";
+    }
+
+    function tickLateralitat() {
+      const canvas = document.getElementById("lat-canvas");
+      if (!canvas || state.screen !== "lateralitat") return;
+      const ctx = canvas.getContext("2d");
+      const isBig = Boolean(state.focusNese || state.highContrast);
+      const st = LAT_STAGES[latState.stage];
+      const cur = latState.targets[0];
+      const now = performance.now();
+
+      // Expiració suau de la finestra de 650 ms si només ha premut una mà en repte doble
+      if (cur && cur.kind === "both") {
+        if (cur.leftHitAt > 0 && cur.rightHitAt === 0 && now - cur.leftHitAt > 650) {
+          cur.leftHitAt = 0;
+          latState.bannerMsg = "👐 Prem totes dues mans ALHORA!";
+          latState.bannerTimer = 50;
+        }
+        if (cur.rightHitAt > 0 && cur.leftHitAt === 0 && now - cur.rightHitAt > 650) {
+          cur.rightHitAt = 0;
+          latState.bannerMsg = "👐 Prem totes dues mans ALHORA!";
+          latState.bannerTimer = 50;
+        }
+      }
+
+      if (latState.running && cur) {
+        if (cur.y < 185) cur.y += cur.speed;
+      }
+
+      // Fons dividit en 2 colors nets: ESQUERRA (Verd) i DRETA (Blau)
+      ctx.fillStyle = isBig ? "#022c22" : "#dcfce7";
+      ctx.fillRect(0, 0, 440, canvas.height);
+      ctx.fillStyle = isBig ? "#0c1a40" : "#dbeafe";
+      ctx.fillRect(440, 0, 440, canvas.height);
+
+      // Línia divisòria central
+      ctx.fillStyle = isBig ? "#fde047" : "#0f172a";
+      ctx.fillRect(437, 0, 6, canvas.height);
+
+      // Títols superiors de cada costat
+      ctx.font = "900 17px sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillStyle = isBig ? "#4ade80" : "#14532d";
+      ctx.fillText(`⬅️ ESQUERRA (${st.left.toUpperCase()})`, 220, 26);
+      ctx.fillStyle = isBig ? "#60a5fa" : "#1e3a8a";
+      ctx.fillText(`DRETA (${st.right.toUpperCase()}) ➡️`, 660, 26);
+
+      // Zona d'espera suau a baix
+      ctx.fillStyle = "rgba(250, 204, 21, 0.22)";
+      ctx.fillRect(16, 178, 408, 62);
+      ctx.fillRect(456, 178, 408, 62);
+      ctx.strokeStyle = "#eab308";
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([8, 6]);
+      ctx.strokeRect(16, 178, 408, 62);
+      ctx.strokeRect(456, 178, 408, 62);
+      ctx.setLineDash([]);
+
+      // Objectiu actiu caient
+      if (cur) {
+        const boxW = isBig ? 94 : 74;
+        const boxH = isBig ? 58 : 48;
+        const fontStr = isBig ? "900 38px Consolas, monospace" : "900 30px Consolas, monospace";
+
+        if (cur.kind === "both") {
+          // Barra daurada que connecta els dos costats!
+          ctx.fillStyle = "#facc15";
+          ctx.fillRect(220, cur.y + boxH / 2 - 7, 440, 14);
+          ctx.strokeStyle = "#0f172a";
+          ctx.lineWidth = 2.5;
+          ctx.strokeRect(220, cur.y + boxH / 2 - 7, 440, 14);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.fillRect(365, cur.y + boxH / 2 - 15, 150, 30);
+          ctx.fillStyle = "#fde047";
+          ctx.font = "900 13px sans-serif";
+          ctx.fillText("⚡ DUES MANS!", 440, cur.y + boxH / 2 + 5);
+        }
+
+        if (cur.kind === "left" || cur.kind === "both") {
+          const lx = 220 - boxW / 2;
+          ctx.fillStyle = cur.leftHitAt > 0 ? "#22c55e" : (isBig ? "#000000" : "#15803d");
+          ctx.fillRect(lx, cur.y, boxW, boxH);
+          ctx.strokeStyle = cur.kind === "both" ? "#fde047" : "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(lx, cur.y, boxW, boxH);
+          ctx.fillStyle = "#fde047";
+          ctx.font = fontStr;
+          ctx.fillText(cur.leftChar.toUpperCase(), 220, cur.y + (isBig ? 41 : 34));
+        }
+
+        if (cur.kind === "right" || cur.kind === "both") {
+          const rx = 660 - boxW / 2;
+          ctx.fillStyle = cur.rightHitAt > 0 ? "#22c55e" : (isBig ? "#000000" : "#1d4ed8");
+          ctx.fillRect(rx, cur.y, boxW, boxH);
+          ctx.strokeStyle = cur.kind === "both" ? "#fde047" : "#ffffff";
+          ctx.lineWidth = 4;
+          ctx.strokeRect(rx, cur.y, boxW, boxH);
+          ctx.fillStyle = "#fde047";
+          ctx.font = fontStr;
+          ctx.fillText(cur.rightChar.toUpperCase(), 660, cur.y + (isBig ? 41 : 34));
+        }
+      }
+
+      // Mans fixes a la base
+      if (latState.leftFlash > 0) latState.leftFlash--;
+      if (latState.rightFlash > 0) latState.rightFlash--;
+      if (latState.wrongFlash > 0) latState.wrongFlash--;
+      drawLatHandPad(ctx, 220, 248, true, st.left, latState.leftFlash, isBig);
+      drawLatHandPad(ctx, 660, 248, false, st.right, latState.rightFlash, isBig);
+
+      // Partícules
+      const remP = [];
+      for (const p of latState.particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life--;
+        ctx.fillStyle = p.col;
+        ctx.fillRect(p.x, p.y, 6, 6);
+        if (p.life > 0) remP.push(p);
+      }
+      latState.particles = remP;
+
+      // Missatge de reforç positiu / avís
+      if (latState.bannerTimer > 0) {
+        latState.bannerTimer--;
+        ctx.fillStyle = "rgba(15,23,42,0.88)";
+        ctx.fillRect(250, 38, 380, 32);
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 2;
+        ctx.strokeRect(250, 38, 380, 32);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "900 14px sans-serif";
+        ctx.fillText(latState.bannerMsg, 440, 59);
+      }
+
+      ctx.textAlign = "left";
+      latState.animId = requestAnimationFrame(tickLateralitat);
+    }
+
+    const latOpenBtn = document.getElementById("btn-open-lateralitat");
+    if (latOpenBtn) latOpenBtn.onclick = () => openLateralitatGym("fj");
+    const latBannerGo = document.getElementById("btn-lat-banner-go");
+    if (latBannerGo) latBannerGo.onclick = () => openLateralitatGym("fj");
+    const latRestartBtn = document.getElementById("btn-lat-restart");
+    if (latRestartBtn) latRestartBtn.onclick = () => startLateralitatRound(latState.stage);
+    document.querySelectorAll(".lat-stage-btn").forEach(btn => {
+      btn.onclick = () => startLateralitatRound(btn.dataset.stage);
+    });
 
     document.getElementById("btn-cutscene-continue").onclick = () => {
       if (pendingResultPayload) {
